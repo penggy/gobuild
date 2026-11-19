@@ -26,6 +26,9 @@ import (
 // 当前程序的主要版本号
 const mainVersion = "0.6.4"
 
+// 由 gobuild 启动的子进程标记，用于避免自监视循环。
+const gobuildChildEnv = "GOBUILD_CHILD"
+
 // 与版号相关的变量
 var (
 	buildDate  string // 由链接器提供此值。
@@ -37,12 +40,6 @@ func init() {
 	version = mainVersion
 	if len(buildDate) > 0 {
 		version += ("+" + buildDate)
-	}
-
-	// 检测基本环境是否满足
-	if gopath := os.Getenv("GOPATH"); len(gopath) == 0 {
-		erro.Println("未设置环境变量 GOPATH")
-		return
 	}
 }
 
@@ -68,6 +65,15 @@ func main() {
 	flag.Usage = usage
 	flag.Parse()
 
+	if isChildProcess() {
+		warn.Println("检测到 GOBUILD_CHILD 标记，跳过监视以避免自监视循环")
+		return
+	}
+
+	if len(flag.Args()) == 1 && flag.Args()[0] == "version" {
+		showVersion = true
+	}
+
 	switch {
 	case showHelp:
 		flag.Usage()
@@ -86,6 +92,11 @@ func main() {
 	wd, err := os.Getwd()
 	if err != nil {
 		erro.Println("获取当前工作目录时，发生以下错误:", err)
+		return
+	}
+
+	if err := validateWatchPaths(flag.Args()); err != nil {
+		erro.Println(err)
 		return
 	}
 
@@ -188,13 +199,37 @@ func usage() {
  gobuild -main=main.go
    监视当前目录，若有变动，则重新编译当前目录下的 main.go 文件；
 
+ gobuild -v
+ gobuild version
+   显示版本信息；
+
  gobuild -main="main.go" dir1 dir2
    监视当前目录及 dir1 和 dir2，若有变动，则重新编译当前目录下的 main.go 文件；
 
 
-NOTE: 不会监视隐藏文件和隐藏目录下的文件。
+NOTE: 不会监视隐藏文件和隐藏目录下的文件；由 gobuild 启动的子进程不会再次进入监视模式，以避免自监视循环。
 
 源代码采用 MIT 开源许可证，并发布于 https://github.com/penggy/gobuild`)
+}
+
+// 当前进程是否为 gobuild 启动的子进程。
+func isChildProcess() bool {
+	return os.Getenv(gobuildChildEnv) == "1"
+}
+
+// 构造启动子进程时使用的环境变量，带上 gobuild 子进程标记。
+func childEnv() []string {
+	return append(os.Environ(), gobuildChildEnv+"=1")
+}
+
+// 校验命令行指定的监视目录是否存在。
+func validateWatchPaths(paths []string) error {
+	for _, path := range paths {
+		if _, err := os.Stat(path); err != nil {
+			return fmt.Errorf("监视目录 %s 无效: %w", path, err)
+		}
+	}
+	return nil
 }
 
 // 根据 recursive 值确定是否递归查找 paths 每个目录下的子目录。
@@ -208,6 +243,10 @@ func recursivePaths(recursive, vendor, test bool, paths []string) []string {
 	walk := func(path string, fi os.FileInfo, err error) error {
 		if err != nil {
 			erro.Println("在遍历监视目录时，发生以下错误:", err)
+			return nil
+		}
+		if fi == nil {
+			return nil
 		}
 
 		if fi.IsDir() && !vendor && fi.Name() == "vendor" {

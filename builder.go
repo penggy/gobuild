@@ -88,6 +88,7 @@ func (b *builder) restart() {
 	info.Println("启动新进程:", b.appName)
 	b.appCmd = exec.Command(b.appName, b.appArgs...)
 	b.appCmd.Dir = filepath.Dir(b.appName) // 确定程序的工作目录
+	b.appCmd.Env = childEnv()              // 标记子进程，避免目标程序也是 gobuild 时产生自监视循环
 	b.appCmd.Stderr = os.Stderr
 	b.appCmd.Stdout = os.Stdout
 	if err := b.appCmd.Start(); err != nil {

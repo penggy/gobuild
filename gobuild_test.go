@@ -5,6 +5,7 @@
 package main
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/issue9/assert"
@@ -29,21 +30,48 @@ func TestRecursivePath(t *testing.T) {
 
 	a.Equal(recursivePaths(true, false, false, []string{"./testdir"}), []string{
 		"./testdir",
-		"testdir/testdir1",
-		"testdir/testdir2",
-		"testdir/testdir2/testdir3",
+		filepath.Join("testdir", "testdir1"),
+		filepath.Join("testdir", "testdir2"),
+		filepath.Join("testdir", "testdir2", "testdir3"),
 	})
 
 	a.Equal(recursivePaths(true, false, false, []string{"./testdir/testdir1", "./testdir/testdir2"}), []string{
 		"./testdir/testdir1",
 		"./testdir/testdir2",
-		"testdir/testdir2/testdir3",
+		filepath.Join("testdir", "testdir2", "testdir3"),
 	})
 
 	a.Equal(recursivePaths(true, false, false, []string{"./testdir/testdir2"}), []string{
 		"./testdir/testdir2",
-		"testdir/testdir2/testdir3",
+		filepath.Join("testdir", "testdir2", "testdir3"),
 	})
+}
+
+func TestRecursivePathMissing(t *testing.T) {
+	a := assert.New(t)
+
+	a.Equal(recursivePaths(true, false, false, []string{"./does-not-exist"}), []string{})
+}
+
+func TestValidateWatchPaths(t *testing.T) {
+	a := assert.New(t)
+
+	a.Nil(validateWatchPaths(nil))
+	a.Nil(validateWatchPaths([]string{"./testdir"}))
+	a.NotNil(validateWatchPaths([]string{"./does-not-exist"}))
+}
+
+func TestChildProcessMarker(t *testing.T) {
+	a := assert.New(t)
+
+	t.Setenv(gobuildChildEnv, "")
+	a.False(isChildProcess())
+
+	env := childEnv()
+	a.Equal(env[len(env)-1], gobuildChildEnv+"=1")
+
+	t.Setenv(gobuildChildEnv, "1")
+	a.True(isChildProcess())
 }
 
 func TestSplitArgs(t *testing.T) {

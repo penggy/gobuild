@@ -1,0 +1,11 @@
+github.com/fsnotify/fsnotify v1.7.1-0.20240516151259-c1467c02fba5 h1:6g0RCHJQ/7zcdimKwPNpjjepcKzT0O0sBnFMUXKLlfQ=
+github.com/fsnotify/fsnotify v1.7.1-0.20240516151259-c1467c02fba5/go.mod h1:8jBTzvmWwFyi3Pb8djgCCO5IBqzKJ/Jwo8TRcHyHii0=
+github.com/issue9/assert v1.0.0/go.mod h1:KLwR3U/5rbCxqwAnV3aCr+dz07aoIyIfk2lefIVr2BA=
+github.com/issue9/assert v1.4.1 h1:gUtOpMTeaE4JTe9kACma5foOHBvVt1p5XTFrULDwdXI=
+github.com/issue9/assert v1.4.1/go.mod h1:Yktk83hAVl1SPSYtd9kjhBizuiBIqUQyj+D5SE2yjVY=
+github.com/issue9/term v1.0.1-0.20181221150332-8e3264191861 h1:gbjkUtD8HzHD8UKHAsbQtoJ2xzTvbvBpNY3A26pC3fM=
+github.com/issue9/term v1.0.1-0.20181221150332-8e3264191861/go.mod h1:NUstPS3ZNncPNM1mI5G6KZTd83SHmqjtciqKZTVFO1s=
+github.com/penggy/go-cache v1.0.1-0.20261119025035-68fc00210195 h1:wgnxkmDWD8VYF2m3/3GDgQ5Yl1FYWeROJo3pzjDIcaw=
+github.com/penggy/go-cache v1.0.1-0.20261119025035-68fc00210195/go.mod h1:YF9jjZut/L9hbpPPp8wTxqHdN58Th+CUav8mTKCIwAU=
+golang.org/x/sys v0.13.0 h1:Af8nKPmuFypiUBjVoU9V20FiaFXOcuZI21p0ycVYYGE=
+golang.org/x/sys v0.13.0/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=

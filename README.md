@@ -1,10 +1,12 @@
-gobuild [![Build Status](https://travis-ci.org/caixw/gobuild.svg?branch=master)](https://travis-ci.org/caixw/gobuild)
-[![Go version](https://img.shields.io/badge/Go-1.4-brightgreen.svg?style=flat)](https://golang.org)
+gobuild
+[![Go version](https://img.shields.io/badge/Go-1.17-brightgreen.svg?style=flat)](https://golang.org)
 ======
-fork from https://github.com/caixw/gobuild just for easy go get
+fork from https://github.com/caixw/gobuild
 
 gobuild 是一个简单的 Go 代码热编译工具。
 会实时监控指定目录下的文件变化(重命名，删除，创建，添加)，并编译和运行程序。
+
+本项目使用 Go Modules 管理依赖，无需将代码放在 GOPATH/src 下。
 
 
 #### 命令行语法:
@@ -32,22 +34,35 @@ dependents:
  // 监视当前目录下的文件，若发生变化，则触发 go build -main="*.go"
  gobuild
 
- // 监视当前目录和 ~/Go/src/github.com/issue9/term 目录下的文件，
+ // 监视当前目录和 /path/to/other-project 目录下的文件，
  // 若发生变化，则触发 go build -main="main.go"
- gobuild -main=main.go ~/Go/src/github.com/issue9/term
+ gobuild -main=main.go /path/to/other-project
+
+ // 显示版本信息，等同于 gobuild -v
+ gobuild version
 ```
+
+由 `gobuild` 启动的子进程会自动跳过监视模式，避免构建自身时产生自监视循环。
 
 
 #### 支持平台:
 
-平台支持依赖 [colors](https://github.com/issue9/term) 与 [fsnotify](https://gopkg.in/fsnotify.v1) 两个包，
+平台支持依赖 [colors](https://github.com/issue9/term) 与 [fsnotify](https://github.com/fsnotify/fsnotify) 两个包，
 目前支持以下平台：Windows, Linux, OSX, BSD。
 
 
 ### 安装
 
 ```shell
-go get github.com/penggy/gobuild
+go install github.com/penggy/gobuild@latest
+```
+
+也可以在克隆仓库后本地安装：
+
+```shell
+git clone https://github.com/penggy/gobuild.git
+cd gobuild
+go install .
 ```
 
 

@@ -207,7 +207,7 @@ func usage() {
    监视当前目录及 dir1 和 dir2，若有变动，则重新编译当前目录下的 main.go 文件；
 
 
-NOTE: 不会监视隐藏文件和隐藏目录下的文件；由 gobuild 启动的子进程不会再次进入监视模式，以避免自监视循环。
+NOTE: 不会监视隐藏文件、隐藏目录和 node_modules 目录下的文件；由 gobuild 启动的子进程不会再次进入监视模式，以避免自监视循环。
 
 源代码采用 MIT 开源许可证，并发布于 https://github.com/penggy/gobuild`)
 }
@@ -249,6 +249,9 @@ func recursivePaths(recursive, vendor, test bool, paths []string) []string {
 			return nil
 		}
 
+		if fi.IsDir() && fi.Name() == "node_modules" {
+			return filepath.SkipDir
+		}
 		if fi.IsDir() && !vendor && fi.Name() == "vendor" {
 			return filepath.SkipDir
 		}

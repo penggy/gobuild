@@ -97,11 +97,16 @@ func (b *builder) restart() {
 }
 
 // 过滤掉不需要监视的目录。以下目录会被过滤掉：
+// node_modules 目录；
 // 整个目录下都没需要监视的文件；
 func (b *builder) filterPaths(paths []string) []string {
 	ret := make([]string, 0, len(paths))
 
 	for _, dir := range paths {
+		if filepath.Base(dir) == "node_modules" {
+			continue
+		}
+
 		fs, err := os.ReadDir(dir)
 		if err != nil {
 			erro.Println(err)

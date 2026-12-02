@@ -5,6 +5,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -44,6 +45,19 @@ func TestRecursivePath(t *testing.T) {
 	a.Equal(recursivePaths(true, false, false, []string{"./testdir/testdir2"}), []string{
 		"./testdir/testdir2",
 		filepath.Join("testdir", "testdir2", "testdir3"),
+	})
+}
+
+func TestRecursivePathSkipNodeModules(t *testing.T) {
+	a := assert.New(t)
+
+	root := t.TempDir()
+	a.Nil(os.MkdirAll(filepath.Join(root, "node_modules", "pkg"), 0755))
+	a.Nil(os.MkdirAll(filepath.Join(root, "src"), 0755))
+
+	a.Equal(recursivePaths(true, false, false, []string{root}), []string{
+		root,
+		filepath.Join(root, "src"),
 	})
 }
 

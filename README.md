@@ -44,6 +44,8 @@ dependents:
 
 由 `gobuild` 启动的子进程会自动跳过监视模式，避免构建自身时产生自监视循环。
 
+`node_modules` 目录始终不会被监视；`vendor` 和 `test` 目录可通过 `-vendor`、`-test` 参数控制。
+
 
 #### 支持平台:
 
